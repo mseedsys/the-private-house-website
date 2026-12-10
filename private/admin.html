@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Booking CRM | The Private House Resort</title>
+<style>
+:root{font-family:system-ui,sans-serif;color:#16223a;background:#f4f5f8}
+*{box-sizing:border-box}
+body{margin:0}
+header{background:#16223a;color:white;padding:1rem}
+header>div,main{width:min(980px,92%);margin:auto}
+header>div{display:flex;align-items:center;justify-content:space-between;gap:1rem}
+h1{font-size:1.2rem;margin:0}
+main{padding:2rem 0}
+section{padding:clamp(1.2rem,4vw,2rem);background:white;border:1px solid #dde1ea;border-radius:16px}
+h2{margin-top:0}
+label{display:grid;gap:.35rem;margin:1rem 0;font-weight:600}
+input,select,textarea{width:100%;padding:.75rem;border:1px solid #aeb8c9;border-radius:8px;font:inherit}
+textarea{min-height:100px;resize:vertical}
+button{padding:.7rem 1rem;border:0;border-radius:8px;background:#d4b87a;color:#16223a;font:600 1rem system-ui;cursor:pointer}
+button:disabled{opacity:.6;cursor:wait}
+.hidden{display:none!important}
+.status{min-height:1.5rem;color:#9b2c2c}
+.entry{padding:1rem 0;border-top:1px solid #dde1ea}
+.entry h3{margin:.25rem 0}
+.entry p{overflow-wrap:anywhere;white-space:pre-wrap}
+.meta{color:#56627a;font-size:.92rem}
+.filter-label{max-width:260px}
+.entry-controls{display:grid;grid-template-columns:minmax(180px,.7fr) minmax(240px,1.3fr);gap:0 1rem;align-items:end;margin-top:1rem}
+.entry-controls label{margin:.5rem 0}
+.entry-controls button{grid-column:1}
+.save-status{grid-column:2;align-self:center;min-height:1.5rem;margin:.5rem 0;color:#315b3c;font-size:.9rem}
+@media(max-width:560px){.entry-controls{grid-template-columns:1fr}.entry-controls button,.save-status{grid-column:1}}
+</style>
+</head>
+<body>
+<header><div><h1>The Private House · Booking CRM</h1><button id="logout" type="button" class="hidden">Sign out</button></div></header>
+<main>
+  <section id="login-panel">
+    <h2>Admin sign in</h2>
+    <form id="login-form">
+      <label for="username">Username<input id="username" name="username" autocomplete="username" required></label>
+      <label for="password">Password<input id="password" name="password" type="password" autocomplete="current-password" required></label>
+      <button type="submit">Sign in</button>
+    </form>
+    <p id="login-status" class="status" role="status" aria-live="polite"></p>
+  </section>
+  <section id="inbox-panel" class="hidden">
+    <h2>Booking requests</h2>
+    <p id="inbox-status" class="meta" role="status" aria-live="polite"></p>
+    <label class="filter-label" for="status-filter">Filter by status
+      <select id="status-filter">
+        <option value="all">All requests</option>
+        <option value="new">New</option>
+        <option value="contacted">Contacted</option>
+        <option value="confirmed">Confirmed</option>
+        <option value="declined">Declined</option>
+        <option value="cancelled">Cancelled</option>
+      </select>
+    </label>
+    <div id="inquiries"></div>
+  </section>
+</main>
+<script src="/admin.js"></script>
+</body>
+</html>
