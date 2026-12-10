@@ -1,0 +1,20 @@
+{
+  "name": "the-private-house-website",
+  "version": "1.0.0",
+  "private": true,
+  "description": "The Private House Resort website and private inquiry service",
+  "scripts": {
+    "start": "node --env-file=.env server.js",
+    "dev": "node --env-file=.env server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20.6"
+  },
+  "dependencies": {
+    "better-sqlite3": "^12.2.0",
+    "express": "^5.1.0",
+    "express-rate-limit": "^8.1.0",
+    "helmet": "^8.1.0"
+  }
+}
