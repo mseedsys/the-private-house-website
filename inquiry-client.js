@@ -1,6 +1,11 @@
 'use strict';
 
 (function () {
+  // Public values: the publishable key is designed to be exposed in the browser.
+  // Access is restricted by Row Level Security on the Leads-tph table.
+  const SUPABASE_URL = 'https://rladtbfovgzmkssurymc.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_6hC8p9HI_wsz266wAvc9MA_BAdF36QU';
+
 
   function value(form, longName, shortName) {
     const field = form.elements.namedItem(longName) ||
