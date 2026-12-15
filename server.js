@@ -8,6 +8,7 @@ const Database = require('better-sqlite3');
 const express = require('express');
 const { rateLimit } = require('express-rate-limit');
 const helmet = require('helmet');
+const { createClient } = require('@supabase/supabase-js');
 
 const scrypt = promisify(crypto.scrypt);
 const ROOT = __dirname;
@@ -50,6 +51,13 @@ function readConfig(env = process.env) {
   const encryptionKeyValue = (env.DATA_ENCRYPTION_KEY || '').trim();
   const recaptchaSiteKey = (env.RECAPTCHA_SITE_KEY || '').trim();
   const recaptchaSecretKey = (env.RECAPTCHA_SECRET_KEY || '').trim();
+  const supabaseUrl = (env.NEXT_PUBLIC_SUPABASE_URL || env.SUPABASE_URL || '').trim();
+  const supabaseKey = (
+    env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
+    env.SUPABASE_PUBLISHABLE_KEY ||
+    env.SUPABASE_ANON_KEY ||
+    ''
+  ).trim();
   const production = env.NODE_ENV === 'production';
   const publicOriginValue = (env.PUBLIC_ORIGIN || '').trim();
   if (!username || username.length > 120) {
@@ -106,6 +114,8 @@ function readConfig(env = process.env) {
     encryptionKey: Buffer.from(encryptionKeyValue, 'hex'),
     recaptchaSiteKey: recaptchaSiteKey,
     recaptchaSecretKey: recaptchaSecretKey,
+    supabaseUrl: supabaseUrl,
+    supabaseKey: supabaseKey,
     production: production,
     publicOrigin: publicOrigin,
     trustProxy: trustProxy,
@@ -325,6 +335,11 @@ function createApp(options = {}) {
   const passwordHash = crypto.scryptSync(config.password, passwordSalt, 64);
   const usernameHash = crypto.createHash('sha256').update(config.username).digest();
   const db = openDatabase(options.databasePath || config.databasePath);
+  const supabase = config.supabaseUrl && config.supabaseKey
+    ? createClient(config.supabaseUrl, config.supabaseKey, {
+        auth: { persistSession: false, autoRefreshToken: false }
+      })
+    : null;
   const app = express();
   if (config.trustProxy !== undefined) app.set('trust proxy', config.trustProxy);
 
@@ -476,6 +491,24 @@ function createApp(options = {}) {
       ...encryptedInquiry,
       createdAt: new Date().toISOString()
     });
+    if (supabase) {
+      const { error: supabaseError } = await supabase.from('inquiries').insert({
+        name: encryptedInquiry.name,
+        email: encryptedInquiry.email,
+        mobile_number: encryptedInquiry.mobileNumber,
+        check_in: encryptedInquiry.checkIn,
+        check_out: encryptedInquiry.checkOut,
+        guests: encryptedInquiry.guests,
+        room: encryptedInquiry.room,
+        message: encryptedInquiry.message,
+        status: 'new',
+        follow_up_notes: '',
+        created_at: new Date().toISOString()
+      });
+      if (supabaseError) {
+        console.error('Supabase inquiry insert failed:', supabaseError.message);
+      }
+    }
     return res.status(201).json({
       success: true,
       message: 'Your inquiry has been received. The resort team will be in touch.'

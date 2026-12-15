@@ -1,0 +1,15 @@
+{
+  "version": 3,
+  "sources": [],
+  "sections": [
+    {"offset": {"line": 0, "column": 39}, "map": {"version":3,"sources":["../../../../app/page.js"],"sourcesContent":["import fs from 'node:fs/promises';\r\nimport path from 'node:path';\r\n\r\nexport default async function HomePage() {\r\n  const html = await fs.readFile(path.join(process.cwd(), 'index.html'), 'utf8');\r\n  return <main dangerouslySetInnerHTML={{ __html: html }} />;\r\n}\r\n"],"names":["HomePage","html","readFile","join","process","cwd","dangerouslySetInnerHTML","__html"],"mappings":"gBAAA,EAAA,EAAA,CAAA,CAAA,OACA,EAAA,EAAA,CAAA,CAAA,wBAEe,eAAeA,EAC5B,IAAMC,EAAO,MAAM,EAAA,OAAE,CAACC,QAAQ,CAAC,EAAA,OAAI,CAACC,IAAI,CAACC,QAAQC,GAAG,GAAI,cAAe,QACvE,MAAO,CAAA,EAAA,EAAA,GAAA,EAAC,OAAA,CAAKC,wBAAyB,CAAEC,OAAQN,CAAK,GACvD"}},
+    {"offset": {"line": 0, "column": 261}, "map": {"version":3,"sources":[],"names":[],"mappings":"A"}},
+    {"offset": {"line": 0, "column": 268}, "map": {"version":3,"sources":[],"names":[],"mappings":""}},
+    {"offset": {"line": 0, "column": 412}, "map": {"version":3,"sources":[],"names":[],"mappings":"A"}},
+    {"offset": {"line": 0, "column": 419}, "map": {"version":3,"sources":[],"names":[],"mappings":""}},
+    {"offset": {"line": 0, "column": 495}, "map": {"version":3,"sources":[],"names":[],"mappings":"A"}},
+    {"offset": {"line": 0, "column": 502}, "map": {"version":3,"sources":[],"names":[],"mappings":""}},
+    {"offset": {"line": 0, "column": 564}, "map": {"version":3,"sources":[],"names":[],"mappings":"A"}},
+    {"offset": {"line": 0, "column": 571}, "map": {"version":3,"sources":[],"names":[],"mappings":""}},
+    {"offset": {"line": 0, "column": 599}, "map": {"version":3,"sources":[],"names":[],"mappings":"A"}}]
+}

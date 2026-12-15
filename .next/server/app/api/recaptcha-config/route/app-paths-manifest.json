@@ -1,0 +1,3 @@
+{
+  "/api/recaptcha-config/route": "app/api/recaptcha-config/route.js"
+}

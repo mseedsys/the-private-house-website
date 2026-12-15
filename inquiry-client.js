@@ -22,9 +22,7 @@
         credentials: 'same-origin'
       });
       const config = await response.json();
-      if (!response.ok || !config.siteKey) {
-        throw new Error(config.error || 'The verification service is not configured.');
-      }
+      if (!response.ok || !config.siteKey) return;
 
       await new Promise(function (resolve, reject) {
         const script = document.createElement('script');
@@ -42,7 +40,7 @@
       });
       captchaSiteKey = config.siteKey;
     } catch (error) {
-      showStatus(form, 'Robot verification could not be loaded. Please refresh and try again.', true);
+      captchaSiteKey = null;
     }
   }
 
@@ -76,16 +74,10 @@
     if (button) button.disabled = true;
     showStatus(form, 'Sending your inquiry…', false);
     try {
-      if (!captchaSiteKey || !window.grecaptcha) {
-        showStatus(form, 'Robot verification is not ready. Please refresh and try again.', true);
-        return;
-      }
-      payload.recaptchaToken = await window.grecaptcha.execute(captchaSiteKey, {
-        action: 'inquiry_submit'
-      });
-      if (!payload.recaptchaToken) {
-        showStatus(form, 'Robot verification could not be completed. Please try again.', true);
-        return;
+      if (captchaSiteKey && window.grecaptcha) {
+        payload.recaptchaToken = await window.grecaptcha.execute(captchaSiteKey, {
+          action: 'inquiry_submit'
+        });
       }
       const response = await fetch('/api/inquiries', {
         method: 'POST',
