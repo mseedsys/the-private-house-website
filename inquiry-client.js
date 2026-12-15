@@ -17,6 +17,7 @@
     const status = form.querySelector('[role="status"]');
     if (!status) return;
     status.textContent = message;
+    status.style.display = message ? 'block' : 'none';
     status.dataset.state = isError ? 'error' : 'success';
   }
 
