@@ -97,7 +97,7 @@ export async function POST(request) {
 
   const supabase = createClient(url, key);
   const { name, email, mobile_number, check_in, check_out, guests, room, message } = result.inquiry;
-  const { error } = await supabase.from('inquiries').insert({
+  const { error } = await supabase.from('Leads-tph').insert({
     full_name: name,
     email,
     mobile_number,
@@ -105,7 +105,7 @@ export async function POST(request) {
     check_out,
     guest: parseInt(guests, 10), // "5+" -> 5 (numeric column)
     room,
-    how_can_we_help: message
+    'How can we help': message
   });
   if (error) {
     console.error('Supabase inquiry insert failed:', error.message);

@@ -1,7 +1,6 @@
 'use strict';
 
 (function () {
-  let captchaSiteKey = null;
 
   function value(form, longName, shortName) {
     const field = form.elements.namedItem(longName) ||
@@ -14,34 +13,6 @@
     if (!status) return;
     status.textContent = message;
     status.dataset.state = isError ? 'error' : 'success';
-  }
-
-  async function setupCaptcha(form) {
-    try {
-      const response = await fetch('/api/recaptcha-config', {
-        credentials: 'same-origin'
-      });
-      const config = await response.json();
-      if (!response.ok || !config.siteKey) return;
-
-      await new Promise(function (resolve, reject) {
-        const script = document.createElement('script');
-        script.src = 'https://www.google.com/recaptcha/api.js?render=' +
-          encodeURIComponent(config.siteKey);
-        script.async = true;
-        script.defer = true;
-        script.onload = resolve;
-        script.onerror = reject;
-        document.head.appendChild(script);
-      });
-
-      await new Promise(function (resolve) {
-        window.grecaptcha.ready(resolve);
-      });
-      captchaSiteKey = config.siteKey;
-    } catch (error) {
-      captchaSiteKey = null;
-    }
   }
 
   async function submitInquiry(form) {
@@ -74,23 +45,30 @@
     if (button) button.disabled = true;
     showStatus(form, 'Sending your inquiry…', false);
     try {
-      if (captchaSiteKey && window.grecaptcha) {
-        payload.recaptchaToken = await window.grecaptcha.execute(captchaSiteKey, {
-          action: 'inquiry_submit'
-        });
-      }
-      const response = await fetch('/api/inquiries', {
+      const response = await fetch(SUPABASE_URL + '/rest/v1/Leads-tph', {
         method: 'POST',
-        credentials: 'same-origin',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
+        headers: {
+          'Content-Type': 'application/json',
+          apikey: SUPABASE_KEY,
+          Authorization: 'Bearer ' + SUPABASE_KEY,
+          Prefer: 'return=minimal'
+        },
+        body: JSON.stringify({
+          full_name: payload.name,
+          email: payload.email,
+          mobile_number: payload.mobileNumber,
+          check_in: payload.checkIn,
+          check_out: payload.checkOut,
+          guest: parseInt(payload.guests, 10), // "5+" -> 5
+          room: payload.room,
+          'How can we help': payload.message
+        })
       });
-      const result = await response.json();
       if (!response.ok) {
-        showStatus(form, result.error || 'Your inquiry could not be submitted.', true);
+        showStatus(form, 'Your inquiry could not be submitted. Please try again.', true);
         return;
       }
-      window.location.assign('/thank-you.html');
+      window.location.assign('thank-you.html');
     } catch (error) {
       showStatus(form, 'Unable to reach the reservations service. Please try again.', true);
     } finally {
@@ -107,6 +85,4 @@
     submitInquiry(form);
   }, true);
 
-  const inquiryForm = document.querySelector('#f, #inqf, #contact-form');
-  if (inquiryForm) setupCaptcha(inquiryForm);
 })();
